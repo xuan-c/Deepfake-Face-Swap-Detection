@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 偽造影像檢測平台</title>
+
+  <style>
+    html{
+  scroll-behavior:smooth;
+  }
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:"Microsoft JhengHei",sans-serif;
+    }
+
+    body{
+      background:#0b1120;
+      color:white;
+      line-height:1.6;
+    }
+
+    .container{
+      width:90%;
+      max-width:1300px;
+      margin:auto;
+    }
+
+    /* Navbar */
+    nav{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:25px 0;
+    }
+
+    .logo{
+      font-size:28px;
+      font-weight:bold;
+      background:linear-gradient(90deg,#7c3aed,#3b82f6);
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+    }
+
+    .nav-links{
+      display:flex;
+      gap:30px;
+    }
+
+    .nav-links a{
+      color:#cbd5e1;
+      text-decoration:none;
+      transition:.3s;
+    }
+
+    .nav-links a:hover{
+      color:white;
+    }
+
+    /* Hero */
+    .hero{
+      text-align:center;
+      padding:70px 0;
+    }
+
+    .hero h1{
+      font-size:64px;
+      margin-bottom:20px;
+      background:linear-gradient(90deg,#8b5cf6,#3b82f6);
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+    }
+
+    .hero p{
+      max-width:800px;
+      margin:auto;
+      color:#94a3b8;
+      font-size:20px;
+    }
+
+    /* Upload Sections */
+    .upload-wrapper{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:30px;
+      margin-top:50px;
+    }
+
+    .upload-card{
+      background:#111827;
+      border:2px solid #1e293b;
+      border-radius:30px;
+      padding:30px;
+      transition:.3s;
+      box-shadow:0 0 20px rgba(0,0,0,0.3);
+    }
+
+    .upload-card:hover{
+      transform:translateY(-5px);
+      border-color:#6366f1;
+    }
+
+    .upload-card h2{
+      margin-bottom:20px;
+      font-size:30px;
+    }
+
+    .upload-box{
+      border:2px dashed #6366f1;
+      border-radius:20px;
+      padding:50px 20px;
+      text-align:center;
+      cursor:pointer;
+      transition:.3s;
+      background:#0f172a;
+    }
+
+    .upload-box:hover{
+      border-color:#8b5cf6;
+      background:#131c31;
+    }
+
+    .upload-box p{
+      color:#94a3b8;
+      margin-top:10px;
+    }
+
+    input[type="file"]{
+      display:none;
+    }
+
+    .preview{
+      margin-top:20px;
+    }
+
+    .preview img,
+    .preview video{
+      width:100%;
+      border-radius:20px;
+      margin-top:15px;
+    }
+
+    .detect-btn{
+      width:100%;
+      margin-top:20px;
+      padding:16px;
+      border:none;
+      border-radius:15px;
+      background:linear-gradient(90deg,#6366f1,#8b5cf6);
+      color:white;
+      font-size:18px;
+      font-weight:bold;
+      cursor:pointer;
+      transition:.3s;
+    }
+
+    .detect-btn:hover{
+      transform:scale(1.03);
+    }
+
+    /* Loading */
+    .loading{
+      display:none;
+      margin-top:20px;
+      background:#0f172a;
+      border-radius:20px;
+      padding:20px;
+      animation:pulse 1.5s infinite;
+    }
+
+    @keyframes pulse{
+      0%{opacity:0.7;}
+      50%{opacity:1;}
+      100%{opacity:0.7;}
+    }
+
+    .loading p{
+      margin:8px 0;
+      color:#cbd5e1;
+    }
+
+    /* Result */
+    .result{
+      display:none;
+      margin-top:20px;
+      padding:20px;
+      border-radius:20px;
+      border:2px solid #ef4444;
+      background:rgba(239,68,68,0.1);
+    }
+
+    .safe{
+      border:2px solid #22c55e;
+      background:rgba(34,197,94,0.1);
+    }
+
+    .result-grid{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:12px;
+      margin-top:16px;
+    }
+
+    .metric-card{
+      background:#0f172a;
+      border:1px solid #1e293b;
+      border-radius:15px;
+      padding:14px;
+    }
+
+    .metric-card span{
+      display:block;
+      color:#94a3b8;
+      font-size:14px;
+      margin-bottom:4px;
+    }
+
+    .metric-card strong{
+      font-size:22px;
+    }
+
+    .prnu-box{
+      margin-top:18px;
+      background:#0f172a;
+      border:1px solid #1e293b;
+      border-radius:18px;
+      padding:16px;
+    }
+
+    .prnu-box h4{
+      margin-bottom:10px;
+    }
+
+    .prnu-box img{
+      width:100%;
+      border-radius:14px;
+      margin-top:8px;
+    }
+
+    .warning-text{
+      color:#fbbf24;
+      margin-top:10px;
+    }
+
+    @media(max-width:700px){
+      .result-grid{grid-template-columns:1fr;}
+    }
+
+
+    /* Features */
+    .section-title{
+      text-align:center;
+      margin-top:100px;
+      margin-bottom:50px;
+      font-size:42px;
+    }
+
+    .features{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:25px;
+    }
+
+    .feature-card{
+      background:#111827;
+      padding:30px;
+      border-radius:25px;
+      border:1px solid #1e293b;
+      transition:.3s;
+    }
+
+    .feature-card:hover{
+      transform:translateY(-5px);
+      border-color:#6366f1;
+    }
+
+    .feature-card h3{
+      margin-bottom:15px;
+      font-size:24px;
+    }
+
+    .feature-card p{
+      color:#94a3b8;
+    }
+
+    /* Steps */
+    .steps{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:25px;
+      margin-top:20px;
+    }
+
+    .step-card{
+      background:#111827;
+      padding:30px;
+      border-radius:25px;
+      text-align:center;
+      border:1px solid #1e293b;
+    }
+
+    .step-number{
+      width:60px;
+      height:60px;
+      border-radius:50%;
+      background:linear-gradient(90deg,#6366f1,#8b5cf6);
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      margin:auto;
+      margin-bottom:20px;
+      font-size:24px;
+      font-weight:bold;
+    }
+
+    /* Analysis */
+    table{
+      width:100%;
+      border-collapse:collapse;
+      margin-top:20px;
+      background:#111827;
+      border-radius:20px;
+      overflow:hidden;
+    }
+
+    th,td{
+      padding:20px;
+      text-align:left;
+    }
+
+    th{
+      background:#1e293b;
+    }
+
+    tr{
+      border-bottom:1px solid #1e293b;
+    }
+
+    td{
+      color:#cbd5e1;
+    }
+
+    /* Footer */
+    footer{
+      margin-top:100px;
+      text-align:center;
+      padding:40px 0;
+      color:#64748b;
+      border-top:1px solid #1e293b;
+    }
+
+    @media(max-width:900px){
+
+      .upload-wrapper,
+      .features,
+      .steps{
+        grid-template-columns:1fr;
+      }
+
+      .hero h1{
+        font-size:42px;
+      }
+
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <!-- Navbar -->
+<nav>
+  <div class="logo">DeepVision AI</div>
+
+  <div class="nav-links">
+    <a href="#home">首頁</a>
+    <a href="#detect">檢測服務</a>
+    <a href="#features">功能介紹</a>
+    <a href="#steps">使用方式</a>
+    <a href="#analysis">分析項目</a>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero" id="home">
+  <h1>AI 偽造影像檢測平台</h1>
+
+  <p>
+    利用人工智慧分析照片與影片內容
+  </p>
+  <p>
+    快速檢測是否存在 AI 合成、深度偽造或異常影像痕跡。
+  </p>
+</section>
+
+<!-- Upload -->
+<section class="upload-wrapper" id="detect">
+
+  <!-- Image -->
+  <div class="upload-card">
+
+    <h2>📷 照片檢測</h2>
+
+    <label class="upload-box">
+      <input type="file" accept="image/*" id="imageInput">
+
+      <h3>上傳照片</h3>
+
+      <p>支援 JPG、PNG</p>
+    </label>
+
+    <div class="preview" id="imagePreview"></div>
+
+    <button class="detect-btn" onclick="detectImage()">
+      開始照片檢測
+    </button>
+
+    <div class="loading" id="imageLoading">
+      <p>正在分析人臉特徵...</p>
+      <p>正在掃描畫面異常...</p>
+      <p>正在檢測 AI 合成痕跡...</p>
+    </div>
+
+    <div class="result" id="imageResult"></div>
+
+  </div>
+
+  <!-- Video -->
+  <div class="upload-card">
+
+    <h2>🎥 影片檢測</h2>
+
+    <label class="upload-box">
+      <input type="file" accept="video/*" id="videoInput">
+
+      <h3>上傳影片</h3>
+
+      <p>支援 MP4、MOV</p>
+    </label>
+
+    <div class="preview" id="videoPreview"></div>
+
+    <button class="detect-btn" onclick="detectVideo()">
+      開始影片檢測
+    </button>
+
+    <div class="loading" id="videoLoading">
+      <p>正在分析影格內容...</p>
+      <p>正在檢測動態異常...</p>
+      <p>正在掃描 AI 生成痕跡...</p>
+    </div>
+
+    <div class="result" id="videoResult"></div>
+
+  </div>
+
+</section>
+
+<!-- Features -->
+<h2 class="section-title">系統特色</h2>
+
+<section class="features" id="features">
+
+  <div class="feature-card">
+    <h3>🔍 AI 深度分析</h3>
+
+    <p>
+      使用 AI 模型分析人臉特徵、
+      光影變化與畫面異常細節。
+    </p>
+  </div>
+
+  <div class="feature-card">
+    <h3>⚡ 快速檢測</h3>
+
+    <p>
+      上傳檔案後即可快速完成分析，
+      即時提供檢測結果。
+    </p>
+  </div>
+
+  <div class="feature-card">
+    <h3>🎥 支援多媒體</h3>
+
+    <p>
+      同時支援照片與影片檢測，
+      提供完整分析能力。
+    </p>
+  </div>
+
+</section>
+
+<!-- Steps -->
+<h2 class="section-title">使用方式</h2>
+
+<section class="steps" id="steps">
+
+  <div class="step-card">
+    <div class="step-number">1</div>
+
+    <h3>上傳檔案</h3>
+
+    <p>選擇欲分析的照片或影片。</p>
+  </div>
+
+  <div class="step-card">
+    <div class="step-number">2</div>
+
+    <h3>開始分析</h3>
+
+    <p>AI 模型將自動進行深度檢測。</p>
+  </div>
+
+  <div class="step-card">
+    <div class="step-number">3</div>
+
+    <h3>查看結果</h3>
+
+    <p>顯示是否存在偽造或異常痕跡。</p>
+  </div>
+
+</section>
+
+<!-- Analysis -->
+<h2 class="section-title">分析項目</h2>
+
+<table id="analysis">
+
+  <tr>
+    <th>分析項目</th>
+    <th>說明</th>
+  </tr>
+
+  <tr>
+    <td>人臉一致性分析</td>
+    <td>分析五官與表情是否異常。</td>
+  </tr>
+
+  <tr>
+    <td>光影分析</td>
+    <td>檢查光線方向與陰影合理性。</td>
+  </tr>
+
+  <tr>
+    <td>AI 合成痕跡</td>
+    <td>檢測生成式 AI 常見特徵。</td>
+  </tr>
+
+  <tr>
+    <td>畫面異常分析</td>
+    <td>檢測壓縮與拼接異常。</td>
+  </tr>
+
+</table>
+
+    <!-- Footer -->
+    <footer>
+      本系統僅提供 AI 輔助分析結果，無法保證 100% 準確性。
+    </footer>
+
+  </div>
+
+  <script>
+
+    const imageInput = document.getElementById("imageInput");
+    const videoInput = document.getElementById("videoInput");
+
+    let selectedImageFile = null;
+    let selectedVideoFile = null;
+
+    // 圖片預覽
+    imageInput.addEventListener("change", function(e){
+      const file = e.target.files[0];
+      if(!file) return;
+
+      selectedImageFile = file;
+      const url = URL.createObjectURL(file);
+
+      document.getElementById("imagePreview").innerHTML = `<img src="${url}">`;
+      document.getElementById("imageResult").style.display = "none";
+    });
+
+    // 影片預覽
+    videoInput.addEventListener("change", function(e){
+      const file = e.target.files[0];
+      if(!file) return;
+
+      selectedVideoFile = file;
+      const url = URL.createObjectURL(file);
+
+      document.getElementById("videoPreview").innerHTML = `<video src="${url}" controls></video>`;
+      document.getElementById("videoResult").style.display = "none";
+    });
+
+    // 圖片檢測：串接 Flask /predict-image
+    async function detectImage(){
+      const loading = document.getElementById("imageLoading");
+      const result = document.getElementById("imageResult");
+
+      if(!selectedImageFile){
+        result.className = "result";
+        result.style.display = "block";
+        result.innerHTML = `<h2>⚠️ 請先上傳照片</h2><p>請選擇 JPG、PNG、BMP 或 WEBP 格式圖片。</p>`;
+        return;
+      }
+
+      loading.style.display = "block";
+      result.style.display = "none";
+
+      const formData = new FormData();
+      formData.append("image", selectedImageFile);
+
+      try{
+        const response = await fetch("/predict-image", {
+          method: "POST",
+          body: formData
+        });
+
+        const data = await response.json();
+        loading.style.display = "none";
+        result.style.display = "block";
+
+        if(!response.ok || data.error){
+          result.className = "result";
+          result.innerHTML = `
+            <h2>⚠️ 檢測失敗</h2>
+            <p>${data.error || "伺服器發生錯誤，請稍後再試。"}</p>
+          `;
+          return;
+        }
+
+        const isFake = data.label === "fake";
+        result.className = isFake ? "result" : "result safe";
+
+        result.innerHTML = `
+          <h2>${isFake ? "⚠️ 發現疑似偽造照片" : "✅ 判斷為真實照片"}</h2>
+
+          <div class="result-grid">
+            <div class="metric-card">
+              <span>判斷結果</span>
+              <strong>${isFake ? "Fake" : "Real"}</strong>
+            </div>
+            <div class="metric-card">
+              <span>信心水準</span>
+              <strong>${data.confidence}%</strong>
+            </div>
+            <div class="metric-card">
+              <span>Fake 機率</span>
+              <strong>${data.fake_prob}%</strong>
+            </div>
+          </div>
+
+          <div class="result-grid">
+            <div class="metric-card">
+              <span>Real 機率</span>
+              <strong>${data.real_prob}%</strong>
+            </div>
+            <div class="metric-card">
+              <span>分析技術</span>
+              <strong>PRNU</strong>
+            </div>
+            <div class="metric-card">
+              <span>模型架構</span>
+              <strong>Xception</strong>
+            </div>
+          </div>
+
+          <div class="prnu-box">
+            <h4>PRNU 相機指紋殘差圖</h4>
+            <p>此圖用來呈現照片中的高頻雜訊特徵，協助判斷影像是否有異常修改痕跡。</p>
+            <img src="${data.prnu_url}" alt="PRNU 分析圖">
+          </div>
+          <h3 style="margin-top:20px;">PRNU 異常區域參考</h3>
+          <img src="${data.marked_url}" style="width:100%;border-radius:15px;margin-top:10px;">
+
+          <p style="margin-top:12px;color:#cbd5e1;">
+              紅色或橘色框代表 PRNU 高頻殘差較明顯的位置，
+            可能是影像雜訊分布不一致或後製痕跡較集中的區域。
+          </p>
+        `;
+      }catch(error){
+        loading.style.display = "none";
+        result.className = "result";
+        result.style.display = "block";
+        result.innerHTML = `
+          <h2>⚠️ 無法連線到後端</h2>
+          <p>請確認 Flask 伺服器是否已經執行。</p>
+        `;
+      }
+    }
+
+    // 影片檢測：目前後端尚未支援，保留前端區塊與未來串接位置
+    async function detectVideo(){
+
+  const videoInput = document.getElementById("videoInput");
+  const loading = document.getElementById("videoLoading");
+  const result = document.getElementById("videoResult");
+
+  if(!videoInput.files[0]){
+    alert("請先選擇影片");
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append("video", videoInput.files[0]);
+
+  loading.style.display = "block";
+  result.style.display = "none";
+
+  try{
+    const response = await fetch("/predict-video", {
+      method: "POST",
+      body: formData
+    });
+
+    const data = await response.json();
+
+    loading.style.display = "none";
+    result.style.display = "block";
+
+    if(data.error){
+      result.className = "result";
+      result.innerHTML = `
+        <h2>❌ 偵測失敗</h2>
+        <p>${data.error}</p>
+      `;
+      return;
+    }
+
+    if(data.label === "fake"){
+      result.className = "result";
+      result.innerHTML = `
+        <h2>⚠️ 疑似偽造影片</h2>
+        <p>信心水準：${data.confidence}%</p>
+        <p>Fake 機率：${data.fake_prob}%</p>
+        <p>Real 機率：${data.real_prob}%</p>
+        <p>分析影格數：${data.frames_analyzed} 幀</p>
+        ${data.heatmap_url ? `
+        <h3 style="margin-top:20px;">Xception 熱力圖分析</h3>
+        <img src="${data.heatmap_url}"
+            style="width:100%;max-width:700px;border-radius:15px;margin-top:10px;">
+        <p style="margin-top:10px;color:#666;">
+        左圖為代表影格，右圖為 Grad-CAM 熱力圖，
+        顏色越紅代表 Xception 模型越關注該區域。
+        </p>
+        ` : ""}
+      `;
+    }else{
+      result.className = "result safe";
+      result.innerHTML = `
+        <h2>✅ 未發現明顯異常</h2>
+        <p>信心水準：${data.confidence}%</p>
+        <p>Fake 機率：${data.fake_prob}%</p>
+        <p>Real 機率：${data.real_prob}%</p>
+        <p>分析影格數：${data.frames_analyzed} 幀</p>
+        ${data.heatmap_url ? `
+        <h3 style="margin-top:20px;">Xception 熱力圖分析</h3>
+        <img src="${data.heatmap_url}"
+            style="width:100%;max-width:700px;border-radius:15px;margin-top:10px;">
+        <p style="margin-top:10px;color:#666;">
+        左圖為代表影格，右圖為 Grad-CAM 熱力圖，
+        顏色越紅代表 Xception 模型越關注該區域。
+        </p>
+        ` : ""}
+      `;
+    }
+
+  }catch(error){
+    loading.style.display = "none";
+    result.style.display = "block";
+    result.className = "result";
+    result.innerHTML = `
+      <h2>❌ 系統錯誤</h2>
+      <p>${error}</p>
+    `;
+  }
+}
+
+  </script>
+
+</body>
+</html>
